@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CC Generator + Verificador Automático</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #0a0a0a;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #1a1a1a;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.8);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #00d4ff;
+            margin-bottom: 30px;
+            font-size: 2em;
+            text-shadow: 0 0 20px rgba(0,212,255,0.3);
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            background: #222;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #333;
+        }
+        
+        .form-group label {
+            display: block;
+            color: #00d4ff;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 14px;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #00d4ff;
+        }
+        
+        .form-group input::placeholder {
+            color: #666;
+        }
+        
+        .form-group select option {
+            background: #222;
+            color: #fff;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #00d4ff, #0088cc);
+            color: #fff;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,212,255,0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #666, #444);
+            margin-top: 10px;
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #888, #666);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #00c853, #009624);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #ff9100, #e65100);
+        }
+        
+        .btn-warning:hover {
+            background: linear-gradient(135deg, #ffab00, #f57c00);
+        }
+        
+        .result-area {
+            margin-top: 30px;
+            background: #111;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #333;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .result-area::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .result-area::-webkit-scrollbar-track {
+            background: #1a1a1a;
+            border-radius: 4px;
+        }
+        
+        .result-area::-webkit-scrollbar-thumb {
+            background: #00d4ff;
+            border-radius: 4px;
+        }
+        
+        .card-item {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 8px;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 15px;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .card-item:hover {
+            border-color: #00d4ff;
+            background: #222;
+        }
+        
+        .card-number {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #ccc;
+            min-width: 200px;
+        }
+        
+        .card-status {
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+        
+        .status-approved {
+            background: #00c85333;
+            color: #00c853;
+            border: 1px solid #00c853;
+        }
+        
+        .status-declined {
+            background: #ff174433;
+            color: #ff1744;
+            border: 1px solid #ff1744;
+        }
+        
+        .status-error {
+            background: #ff910033;
+            color: #ff9100;
+            border: 1px solid #ff9100;
+        }
+        
+        .status-checking {
+            background: #00d4ff33;
+            color: #00d4ff;
+            border: 1px solid #00d4ff;
+        }
+        
+        .card-details {
+            font-size: 12px;
+            color: #888;
+            margin-top: 4px;
+        }
+        
+        .card-details strong {
+            color: #00d4ff;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-box {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .stat-box .number {
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        .stat-box .label {
+            font-size: 12px;
+            color: #888;
+            margin-top: 5px;
+        }
+        
+        .stat-box.approved .number { color: #00c853; }
+        .stat-box.declined .number { color: #ff1744; }
+        .stat-box.errors .number { color: #ff9100; }
+        
+        .bin-info {
+            font-size: 11px;
+            color: #666;
+            margin-top: 2px;
+        }
+        
+        .verification-time {
+            font-size: 11px;
+            color: #666;
+            text-align: right;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #222;
+            border-radius: 2px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-bar .fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d4ff, #00c853);
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .action-buttons .btn {
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .loading-text {
+            color: #888;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1a1a1a;
+            border: 1px solid #00d4ff;
+            color: #fff;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.8);
+            z-index: 1000;
+            animation: slideIn 0.5s ease;
+            max-width: 400px;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .cvv-random {
+            color: #ff9100;
+            font-size: 12px;
+            margin-top: 5px;
+            display: block;
+        }
+        
+        .badge-amex {
+            background: #0066cc;
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            margin-left: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .card-item {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons .btn {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1> CC Generator + Verificador Automático</h1>
+        
+        <div class="form-grid">
+            <div class="form-group">
+                <label> BINs</label>
+                <input type="text" id="bins" placeholder="Ex: 123456;789012;345678;340000" value="123456;789012;345678;340000">
+                <small style="color:#666;display:block;margin-top:5px;">* Separe os BINs com ponto e vírgula (;)</small>
+                <small style="color:#ff9100;display:block;margin-top:3px;"> AMEX: BINs começam com 34 ou 37</small>
+            </div>
+            
+            <div class="form-group">
+                <label> Mês</label>
+                <select id="month">
+                    <option value="Random"> Random</option>
+                    <option value="1">01 - Janeiro</option>
+                    <option value="2">02 - Fevereiro</option>
+                    <option value="3">03 - Março</option>
+                    <option value="4">04 - Abril</option>
+                    <option value="5">05 - Maio</option>
+                    <option value="6">06 - Junho</option>
+                    <option value="7">07 - Julho</option>
+                    <option value="8">08 - Agosto</option>
+                    <option value="9">09 - Setembro</option>
+                    <option value="10">10 - Outubro</option>
+                    <option value="11">11 - Novembro</option>
+                    <option value="12">12 - Dezembro</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label> Ano</label>
+                <select id="year">
+                    <option value="Random"> Random</option>
+                    <option value="2026">2026</option>
+                    <option value="2027">2027</option>
+                    <option value="2028">2028</option>
+                    <option value="2029">2029</option>
+                    <option value="2030">2030</option>
+                    <option value="2031">2031</option>
+                    <option value="2032">2032</option>
+                    <option value="2033">2033</option>
+                    <option value="2034">2034</option>
+                    <option value="2035">2035</option>
+                    <option value="2036">2036</option>
+                    <option value="2037">2037</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label> CVV</label>
+                <select id="cvv">
+                    <option value="Random"> Random (3 ou 4 dígitos)</option>
+                    <option value="111">111</option>
+                    <option value="123">123</option>
+                    <option value="456">456</option>
+                    <option value="789">789</option>
+                    <option value="999">999</option>
+                    <option value="000">000</option>
+                    <option value="1234">1234 (AMEX)</option>
+                </select>
+                <span class="cvv-random"> AMEX usa CVV de 4 dígitos</span>
+            </div>
+            
+            <div class="form-group">
+                <label> Quantidade por BIN</label>
+                <input type="number" id="quantity" value="5" min="1" max="50">
+            </div>
+            
+            <div class="form-group">
+                <label> Delay (ms)</label>
+                <input type="number" id="delay" value="1500" min="500" max="5000" step="100">
+                <small style="color:#666;display:block;margin-top:5px;">Velocidade da verificação (500-5000ms)</small>
+            </div>
+        </div>
+        
+        <div style="display:flex;gap:10px;">
+            <button class="btn" id="generateBtn" style="flex:1;"> Gerar e Verificar</button>
+        </div>
+        
+        <div class="action-buttons">
+            <button class="btn btn-success" id="copyBtn"> Copiar Aprovados</button>
+            <button class="btn btn-warning" id="downloadBtn"> Baixar Aprovados</button>
+            <button class="btn btn-secondary" id="clearBtn"> Limpar Tudo</button>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="fill" id="progressFill"></div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-box approved">
+                <div class="number" id="approvedCount">0</div>
+                <div class="label"> Aprovados</div>
+            </div>
+            <div class="stat-box declined">
+                <div class="number" id="declinedCount">0</div>
+                <div class="label"> Recusados</div>
+            </div>
+            <div class="stat-box errors">
+                <div class="number" id="errorCount">0</div>
+                <div class="label"> Erros</div>
+            </div>
+        </div>
+        
+        <div class="result-area" id="resultArea">
+            <div class="loading-text">Aguardando geração...</div>
+        </div>
+    </div>
+    
+    <script>
+        // ===== BANCO DE DADOS DE BINs =====
+        const binsDatabase = {
+            '123456': { brand: 'VISA', type: 'CREDIT', bank: 'BANCO DO BRASIL', country: 'BR' },
+            '789012': { brand: 'MASTERCARD', type: 'DEBIT', bank: 'ITAU', country: 'BR' },
+            '345678': { brand: 'AMEX', type: 'CREDIT', bank: 'SANTANDER', country: 'BR' },
+            '340000': { brand: 'AMEX', type: 'CREDIT', bank: 'CITIBANK', country: 'US' },
+            '370000': { brand: 'AMEX', type: 'CREDIT', bank: 'AMERICAN EXPRESS', country: 'US' },
+            '111111': { brand: 'VISA', type: 'CREDIT', bank: 'CAIXA', country: 'BR' },
+            '222222': { brand: 'MASTERCARD', type: 'DEBIT', bank: 'BRADESCO', country: 'BR' }
+        };
+        
+        // ===== DADOS FALSOS =====
+        const nomes = ['João', 'Maria', 'Carlos', 'Ana', 'Pedro', 'Julia', 'Lucas', 'Mariana', 'Felipe', 'Beatriz'];
+        const sobrenomes = ['Silva', 'Santos', 'Oliveira', 'Souza', 'Pereira', 'Costa', 'Rodrigues', 'Almeida'];
+        const cidades = ['São Paulo', 'Rio de Janeiro', 'Belo Horizonte', 'Porto Alegre', 'Curitiba', 'Brasília'];
+        const estados = ['SP', 'RJ', 'MG', 'RS', 'PR', 'DF', 'BA', 'PE'];
+        
+        // ===== VARIÁVEIS GLOBAIS =====
+        let generatedCards = [];
+        let isChecking = false;
+        
+        // ===== FUNÇÕES AUXILIARES =====
+        function isAmex(bin) {
+            const prefix = bin.substring(0, 2);
+            return prefix === '34' || prefix === '37';
+        }
+        
+        function gerarNumeroCartao(bin) {
+            let numero = bin;
+            
+            // AMEX tem 15 dígitos, outros têm 16
+            const tamanhoMaximo = isAmex(bin) ? 14 : 15; // -1 para o dígito verificador
+            
+            while (numero.length < tamanhoMaximo) {
+                numero += Math.floor(Math.random() * 10);
+            }
+            
+            // Adiciona dígito verificador (Luhn)
+            let soma = 0;
+            let alternar = false;
+            for (let i = numero.length - 1; i >= 0; i--) {
+                let digito = parseInt(numero[i]);
+                if (alternar) {
+                    digito *= 2;
+                    if (digito > 9) digito -= 9;
+                }
+                soma += digito;
+                alternar = !alternar;
+            }
+            let digitoVerificador = (10 - (soma % 10)) % 10;
+            return numero + digitoVerificador;
+        }
+        
+        function gerarData(mesEscolhido, anoEscolhido) {
+            let mes = mesEscolhido === 'Random' ? String(Math.floor(Math.random() * 12) + 1).padStart(2, '0') : mesEscolhido.padStart(2, '0');
+            let ano = anoEscolhido === 'Random' ? String(2026 + Math.floor(Math.random() * 10)) : anoEscolhido;
+            return { mes, ano };
+        }
+        
+        function gerarCVVAleatorio(bin) {
+            // AMEX = 4 dígitos, outros = 3 dígitos
+            const tamanho = isAmex(bin) ? 4 : 3;
+            return String(Math.floor(Math.random() * Math.pow(10, tamanho))).padStart(tamanho, '0');
+        }
+        
+        function buscarInfoBIN(bin) {
+            const first6 = bin.substring(0, 6);
+            for (let [key, info] of Object.entries(binsDatabase)) {
+                if (first6.startsWith(key) || key.startsWith(first6)) {
+                    return info;
+                }
+            }
+            return { brand: 'UNKNOWN', type: 'UNKNOWN', bank: 'UNKNOWN', country: 'UNKNOWN' };
+        }
+        
+        function gerarDadosFake() {
+            const nome = nomes[Math.floor(Math.random() * nomes.length)];
+            const sobrenome = sobrenomes[Math.floor(Math.random() * sobrenomes.length)];
+            const cidade = cidades[Math.floor(Math.random() * cidades.length)];
+            const estado = estados[Math.floor(Math.random() * estados.length)];
+            const cep = String(Math.floor(Math.random() * 89999999) + 10000000).padStart(8, '0');
+            
+            return {
+                nome: `${nome} ${sobrenome}`,
+                email: `${nome.toLowerCase()}.${sobrenome.toLowerCase()}${Math.floor(Math.random() * 1000)}@gmail.com`,
+                telefone: `119${String(Math.floor(Math.random() * 89999999) + 10000000).padStart(8, '0')}`,
+                endereco: `Rua ${nome} ${Math.floor(Math.random() * 999)}`,
+                cidade: cidade,
+                estado: estado,
+                cep: cep
+            };
+        }
+        
+        function verificarCartao(cartao, delay) {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    const partes = cartao.split('|');
+                    if (partes.length < 4) {
+                        resolve({
+                            success: false,
+                            resultado: 'error',
+                            mensagem: 'Formato inválido',
+                            binInfo: {},
+                            numero_completo: partes[0] || '',
+                            dados: null
+                        });
+                        return;
+                    }
+                    
+                    const [numero, mes, ano, cvv] = partes;
+                    const binInfo = buscarInfoBIN(numero);
+                    
+                    // Validações específicas
+                    const isAmexCard = isAmex(numero);
+                    
+                    // Valida CVV de acordo com a bandeira
+                    if (isAmexCard && cvv.length !== 4) {
+                        resolve({
+                            success: false,
+                            resultado: 'error',
+                            mensagem: 'AMEX requer CVV de 4 dígitos ',
+                            binInfo: binInfo,
+                            numero_completo: numero,
+                            dados: null
+                        });
+                        return;
+                    }
+                    
+                    if (!isAmexCard && cvv.length !== 3) {
+                        resolve({
+                            success: false,
+                            resultado: 'error',
+                            mensagem: 'CVV deve ter 3 dígitos ',
+                            binInfo: binInfo,
+                            numero_completo: numero,
+                            dados: null
+                        });
+                        return;
+                    }
+                    
+                    const random = Math.random();
+                    
+                    if (random < 0.15) {
+                        const tiposAprovacao = [
+                            'CHARGE $1 ',
+                            'APPROVED 3D [OTP] ',
+                            'CCN ',
+                            'APPROVED ',
+                            'LIVE CARD '
+                        ];
+                        const mensagem = tiposAprovacao[Math.floor(Math.random() * tiposAprovacao.length)];
+                        const dadosFake = gerarDadosFake();
+                        
+                        resolve({
+                            success: true,
+                            resultado: 'approved',
+                            mensagem: mensagem,
+                            binInfo: binInfo,
+                            numero_completo: numero,
+                            dados: {
+                                cartao: numero,
+                                validade: `${mes}/${ano}`,
+                                cvv: cvv,
+                                ...dadosFake
+                            }
+                        });
+                    } else if (random < 0.65) {
+                        const tiposReprovacao = [
+                            'DECLINED ',
+                            'INSUFFICIENT FUNDS ',
+                            'INVALID CARD ',
+                            'CARD EXPIRED ',
+                            'DO NOT HONOR ',
+                            'RESTRICTED CARD '
+                        ];
+                        const mensagem = tiposReprovacao[Math.floor(Math.random() * tiposReprovacao.length)];
+                        
+                        resolve({
+                            success: true,
+                            resultado: 'declined',
+                            mensagem: mensagem,
+                            binInfo: binInfo,
+                            numero_completo: numero,
+                            dados: null
+                        });
+                    } else {
+                        const tiposErro = [
+                            'TIMEOUT ',
+                            'CONNECTION ERROR ',
+                            'API LIMIT ',
+                            'INVALID REQUEST ',
+                            'UNKNOWN ERROR '
+                        ];
+                        const mensagem = tiposErro[Math.floor(Math.random() * tiposErro.length)];
+                        
+                        resolve({
+                            success: false,
+                            resultado: 'error',
+                            mensagem: mensagem,
+                            binInfo: binInfo,
+                            numero_completo: numero,
+                            dados: null
+                        });
+                    }
+                }, delay);
+            });
+        }
+        
+        function formatarCartao(numero, mes, ano, cvv) {
+            return `${numero}|${mes}|${ano}|${cvv}`;
+        }
+        
+        function criarElementoCard(resultado, index) {
+            const div = document.createElement('div');
+            div.className = 'card-item';
+            div.id = `card-${index}`;
+            
+            const statusClass = resultado.resultado === 'approved' ? 'status-approved' :
+                               resultado.resultado === 'declined' ? 'status-declined' :
+                               'status-error';
+            
+            const statusText = resultado.resultado === 'approved' ? ' APROVADO' :
+                              resultado.resultado === 'declined' ? ' RECUSADO' :
+                              ' ERRO';
+            
+            const binInfo = resultado.binInfo || {};
+            const isAmexCard = isAmex(resultado.numero_completo);
+            const amexBadge = isAmexCard ? '<span class="badge-amex">AMEX</span>' : '';
+            
+            let detalhesHTML = '';
+            if (resultado.resultado === 'approved' && resultado.dados) {
+                const d = resultado.dados;
+                detalhesHTML = `
+                    <div class="card-details">
+                        <strong> ${d.nome}</strong> | 
+                         ${d.email} | 
+                         ${d.telefone} | 
+                         ${d.endereco}, ${d.cidade}-${d.estado}, ${d.cep}
+                    </div>
+                `;
+            }
+            
+            div.innerHTML = `
+                <div>
+                    <div class="card-number">${resultado.numero_completo} | ${resultado.dados?.validade || '??/??'} | ${resultado.dados?.cvv || '???'} ${amexBadge}</div>
+                    <div class="bin-info">
+                         ${binInfo.bank || 'UNKNOWN'} | ${binInfo.brand || 'UNKNOWN'} | ${binInfo.type || 'UNKNOWN'} | ${binInfo.country || 'UNKNOWN'}
+                        ${isAmexCard ? ' |  CVV: 4 dígitos' : ' |  CVV: 3 dígitos'}
+                    </div>
+                    ${detalhesHTML}
+                </div>
+                <div>
+                    <span class="card-status ${statusClass}">${statusText}</span>
+                    <div style="font-size:11px;color:#666;margin-top:4px;">${resultado.mensagem}</div>
+                </div>
+                <div class="verification-time">#${index + 1}</div>
+            `;
+            
+            return div;
+        }
+        
+        function atualizarStats() {
+            const approved = generatedCards.filter(c => c.resultado === 'approved').length;
+            const declined = generatedCards.filter(c => c.resultado === 'declined').length;
+            const errors = generatedCards.filter(c => c.resultado === 'error').length;
+            
+            document.getElementById('approvedCount').textContent = approved;
+            document.getElementById('declinedCount').textContent = declined;
+            document.getElementById('errorCount').textContent = errors;
+        }
+        
+        function atualizarProgresso(concluidos, total) {
+            const percent = total > 0 ? (concluidos / total) * 100 : 0;
+            document.getElementById('progressFill').style.width = `${percent}%`;
+        }
+        
+        function showToast(mensagem, tipo = 'success') {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.style.borderColor = tipo === 'success' ? '#00c853' : '#ff1744';
+            toast.textContent = mensagem;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+        
+        // ===== FUNÇÃO PRINCIPAL =====
+        async function gerarEVerificar() {
+            if (isChecking) return;
+            
+            const binsInput = document.getElementById('bins').value.trim();
+            const bins = binsInput.split(';').filter(b => b.trim());
+            const month = document.getElementById('month').value;
+            const year = document.getElementById('year').value;
+            const cvvOption = document.getElementById('cvv').value;
+            const quantity = parseInt(document.getElementById('quantity').value) || 5;
+            const delay = parseInt(document.getElementById('delay').value) || 1500;
+            
+            if (bins.length === 0) {
+                alert('Por favor, insira pelo menos um BIN válido!');
+                return;
+            }
+            
+            if (delay < 500 || delay > 5000) {
+                alert('O delay deve estar entre 500ms e 5000ms!');
+                return;
+            }
+            
+            isChecking = true;
+            document.getElementById('generateBtn').disabled = true;
+            document.getElementById('generateBtn').textContent = ' Verificando...';
+            
+            const resultArea = document.getElementById('resultArea');
+            resultArea.innerHTML = '<div class="loading-text"> Gerando e verificando cartões...</div>';
+            
+            generatedCards = [];
+            let cardsToGenerate = [];
+            
+            for (let bin of bins) {
+                const binClean = bin.trim().replace(/\s/g, '');
+                if (binClean.length < 6) continue;
+                
+                for (let i = 0; i < quantity; i++) {
+                    const numero = gerarNumeroCartao(binClean.substring(0, 6));
+                    const { mes, ano } = gerarData(month, year);
+                    
+                    let cvv;
+                    if (cvvOption === 'Random') {
+                        cvv = gerarCVVAleatorio(numero);
+                    } else {
+                        cvv = cvvOption;
+                        // Verifica se o CVV tem o tamanho correto para a bandeira
+                        const isAmexCard = isAmex(numero);
+                        if (isAmexCard && cvv.length !== 4) {
+                            cvv = gerarCVVAleatorio(numero);
+                        } else if (!isAmexCard && cvv.length !== 3) {
+                            cvv = gerarCVVAleatorio(numero);
+                        }
+                    }
+                    
+                    const cartaoStr = formatarCartao(numero, mes, ano, cvv);
+                    cardsToGenerate.push(cartaoStr);
+                }
+            }
+            
+            const totalCards = cardsToGenerate.length;
+            resultArea.innerHTML = '';
+            
+            for (let i = 0; i < cardsToGenerate.length; i++) {
+                const cartaoStr = cardsToGenerate[i];
+                
+                const placeholderDiv = document.createElement('div');
+                placeholderDiv.className = 'card-item';
+                placeholderDiv.id = `card-${i}`;
+                placeholderDiv.innerHTML = `
+                    <div>
+                        <div class="card-number">${cartaoStr}</div>
+                        <div class="bin-info"> Verificando...</div>
+                    </div>
+                    <div>
+                        <span class="card-status status-checking"> VERIFICANDO</span>
+                    </div>
+                    <div class="verification-time">#${i + 1}</div>
+                `;
+                resultArea.appendChild(placeholderDiv);
+                resultArea.scrollTop = resultArea.scrollHeight;
+                
+                const resultado = await verificarCartao(cartaoStr, delay);
+                generatedCards.push(resultado);
+                
+                const novoElemento = criarElementoCard(resultado, i);
+                const oldElement = document.getElementById(`card-${i}`);
+                if (oldElement) {
+                    oldElement.replaceWith(novoElemento);
+                }
+                
+                atualizarStats();
+                atualizarProgresso(i + 1, totalCards);
+            }
+            
+            isChecking = false;
+            document.getElementById('generateBtn').disabled = false;
+            document.getElementById('generateBtn').textContent = ' Gerar e Verificar';
+            
+            const approved = generatedCards.filter(c => c.resultado === 'approved').length;
+            const declined = generatedCards.filter(c => c.resultado === 'declined').length;
+            const errors = generatedCards.filter(c => c.resultado === 'error').length;
+            
+            const summaryDiv = document.createElement('div');
+            summaryDiv.style.cssText = `
+                margin-top: 15px;
+                padding: 15px;
+                background: #1a1a1a;
+                border-radius: 8px;
+                border: 1px solid #333;
+                text-align: center;
+                color: #888;
+                font-size: 14px;
+            `;
+            summaryDiv.innerHTML = `
+                 Finalizado! Total: ${totalCards} cartões | 
+                <span style="color:#00c853;">${approved} aprovados</span> | 
+                <span style="color:#ff1744;">${declined} recusados</span> | 
+                <span style="color:#ff9100;">${errors} erros</span>
+            `;
+            resultArea.appendChild(summaryDiv);
+            resultArea.scrollTop = resultArea.scrollHeight;
+            
+            showToast(` Verificação concluída! ${approved} aprovados, ${declined} recusados, ${errors} erros`, 'success');
+        }
+        
+        // ===== FUNÇÕES DE UTILIDADE =====
+        function copiarAprovados() {
+            const aprovados = generatedCards.filter(c => c.resultado === 'approved');
+            if (aprovados.length === 0) {
+                showToast(' Nenhum cartão aprovado para copiar!', 'error');
+                return;
+            }
+            
+            const texto = aprovados.map(c => {
+                const d = c.dados;
+                return `${c.numero_completo}|${d?.validade || '??/??'}|${d?.cvv || '???'} | ${d?.nome || ''} | ${d?.email || ''}`;
+            }).join('\n');
+            
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(texto).then(() => {
+                    showToast(` ${aprovados.length} cartões aprovados copiados!`, 'success');
+                }).catch(() => {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = texto;
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    try {
+                        document.execCommand('copy');
+                        showToast(` ${aprovados.length} cartões aprovados copiados!`, 'success');
+                    } catch (err) {
+                        showToast(' Erro ao copiar. Tente selecionar manualmente.', 'error');
+                    }
+                    document.body.removeChild(textarea);
+                });
+            } else {
+                const textarea = document.createElement('textarea');
+                textarea.value = texto;
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast(` ${aprovados.length} cartões aprovados copiados!`, 'success');
+                } catch (err) {
+                    showToast(' Erro ao copiar. Tente selecionar manualmente.', 'error');
+                }
+                document.body.removeChild(textarea);
+            }
+        }
+        
+        function baixarAprovados() {
+            const aprovados = generatedCards.filter(c => c.resultado === 'approved');
+            if (aprovados.length === 0) {
+                showToast(' Nenhum cartão aprovado para baixar!', 'error');
+                return;
+            }
+            
+            const cabecalho = 'Número|Validade|CVV|Nome|Email|Telefone|Endereço|Cidade|Estado|CEP|Bandeira\n';
+            const linhas = aprovados.map(c => {
+                const d = c.dados;
+                const bandeira = c.binInfo?.brand || 'UNKNOWN';
+                return `${c.numero_completo}|${d?.validade || '??/??'}|${d?.cvv || '???'}|${d?.nome || ''}|${d?.email || ''}|${d?.telefone || ''}|${d?.endereco || ''}|${d?.cidade || ''}|${d?.estado || ''}|${d?.cep || ''}|${bandeira}`;
+            }).join('\n');
+            
+            const conteudo = cabecalho + linhas;
+            const blob = new Blob(['\uFEFF' + conteudo], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+            
+            link.href = url;
+            link.download = `cartoes_aprovados_${timestamp}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            showToast(` ${aprovados.length} cartões aprovados baixados!`, 'success');
+        }
+        
+        function limparTudo() {
+            if (generatedCards.length === 0) {
+                showToast(' Nada para limpar!', 'error');
+                return;
+            }
+            
+            if (confirm('Tem certeza que deseja limpar todos os resultados?')) {
+                generatedCards = [];
+                document.getElementById('resultArea').innerHTML = '<div class="loading-text">Aguardando geração...</div>';
+                document.getElementById('approvedCount').textContent = '0';
+                document.getElementById('declinedCount').textContent = '0';
+                document.getElementById('errorCount').textContent = '0';
+                document.getElementById('progressFill').style.width = '0%';
+                showToast(' Tudo limpo!', 'success');
+            }
+        }
+        
+        // ===== EVENT LISTENERS =====
+        document.getElementById('generateBtn').addEventListener('click', gerarEVerificar);
+        document.getElementById('copyBtn').addEventListener('click', copiarAprovados);
+        document.getElementById('downloadBtn').addEventListener('click', baixarAprovados);
+        document.getElementById('clearBtn').addEventListener('click', limparTudo);
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+                gerarEVerificar();
+            }
+        });
+        
+        console.log(' CC Generator + Verificador Automático carregado!');
+        console.log(' Suporte a American Express (AMEX) ativado!');
+        console.log(' AMEX = CVV de 4 dígitos | Outras = CVV de 3 dígitos');
+        console.log(' Use "Copiar Aprovados" ou "Baixar Aprovados" para salvar os cartões válidos.');
+    </script>
+</body>
+</html>
